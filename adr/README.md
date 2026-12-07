@@ -17,6 +17,13 @@ Architecture Decision Record (ADR) — запись значимого архи�
 | `adr-template.md` | Полный шаблон с подсказками |
 | `adr-template-en.md` | Полный шаблон с подсказками на английском языке |
 
+## 📂 Реестр решений проекта
+
+| ID | Файл | Решение | Статус |
+|----|------|---------|--------|
+| ADR-0001 | [`adr-template.md`](adr-template.md) | Объединение повторяющихся оповещений через канонический ключ | accepted |
+| ADR-0002 | [`0002-uml-dynamic-behavior.md`](0002-uml-dynamic-behavior.md) | Единая текстовая UML-модель динамического поведения на PlantUML | accepted |
+
 ## 📂 Именование файлов
 
 Формат: `NNNN-title-with-dashes.md`

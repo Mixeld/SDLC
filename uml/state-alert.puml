@@ -1,0 +1,38 @@
+@startuml state-alert
+' Диаграмма состояний оповещения.
+' Соответствует REQ-FUNC-003 и REQ-FUNC-007.
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 13
+skinparam shadowing false
+skinparam state {
+  BackgroundColor #EAF3FF
+  BorderColor #2F5597
+}
+
+hide empty description
+
+[*] --> Новое : оповещение принято
+Новое --> Активное : нормализация\nи сохранение
+Активное --> Активное : повтор\n/ repeatCount++
+Активное --> Подтверждённое : подтвердить прочтение\n[не подтверждено]
+Подтверждённое --> Архивированное : скрыть / истечь
+Активное --> Архивированное : истёк срок\nхранения
+Архивированное --> [*]
+
+note right of Активное
+  Активное оповещение участвует
+  в дедупликации по ключу
+  (источник, тип, описание).
+end note
+
+note right of Архивированное
+  Подтверждённое оповещение
+  исключается из активной
+  дедупликации (REQ-FUNC-007).
+  Повторный дубль создаёт
+  новый экземпляр в состоянии
+  «Активное».
+end note
+@enduml

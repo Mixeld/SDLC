@@ -1,0 +1,75 @@
+@startuml sequence-receive
+' Диаграмма последовательности: приём оповещения и уведомление.
+' Соответствует UC-01, UC-02, UC-03, UC-07, UC-11…UC-13.
+
+skinparam backgroundColor #FFFFFF
+skinparam defaultFontName "Segoe UI"
+skinparam defaultFontSize 12
+skinparam shadowing false
+skinparam sequence {
+  ArrowColor #2F5597
+  ActorBorderColor #7F6000
+  ActorBackgroundColor #FFF2CC
+  ParticipantBorderColor #2F5597
+  ParticipantBackgroundColor #EAF3FF
+  LifeLineBorderColor #7F7F7F
+}
+autonumber
+
+actor "Наблюдатель" as Observer
+participant "Планировщик" as Scheduler
+participant "Адаптер\nисточника" as Adapter
+participant "Нормализатор" as Normalizer
+participant "Дедупликатор" as Dedup
+participant "Модуль\nкритичности" as Severity
+participant "Хранилище" as Repo
+participant "Список\nоповещений" as List
+participant "Уведомления" as Notify
+
+Scheduler -> Adapter : fetch(timeout = 10 с)
+activate Adapter
+
+alt Ответ получен
+  Adapter --> Scheduler : RawAlert
+  deactivate Adapter
+  Scheduler -> Normalizer : normalize(raw)
+  activate Normalizer
+  alt Обязательные поля корректны
+    Normalizer --> Scheduler : Alert
+    deactivate Normalizer
+    Scheduler -> Dedup : upsert(alert)
+    activate Dedup
+    alt Активный дубликат найден
+      Dedup -> Repo : update(repeatCount++, lastSeen)
+      Repo --> Dedup : ok
+    else Дубликата нет
+      Dedup -> Repo : insert(alert)
+      Repo --> Dedup : id
+    end
+    Dedup -> Severity : assign(alert)
+    activate Severity
+    Severity --> Dedup : severity
+    deactivate Severity
+    Dedup -> Repo : save(alert, severity)
+    Repo --> Dedup : ok
+    deactivate Dedup
+    Repo -> List : notifyChanged()
+    List -> Observer : обновить список
+    opt severity == «критический»
+      Repo -> Notify : notify(alert)
+      activate Notify
+      Notify -> Observer : уведомление ≤ 5 с
+      deactivate Notify
+    end
+  else Поля отсутствуют
+    Normalizer --> Scheduler : ValidationError
+    deactivate Normalizer
+    Scheduler -> Repo : log(error)
+  end
+else Таймаут или ошибка
+  Adapter --> Scheduler : TimeoutError / SourceError
+  deactivate Adapter
+  Scheduler -> Repo : log(error)
+  Repo -> List : status «Недоступен»
+end
+@enduml
