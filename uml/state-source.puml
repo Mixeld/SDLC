@@ -1,14 +1,13 @@
 @startuml state-source
 ' Диаграмма состояний источника оповещений.
-' Соответствует REQ-REL-008 и REQ-REL-009.
 
-skinparam backgroundColor #FFFFFF
-skinparam defaultFontName "Segoe UI"
-skinparam defaultFontSize 13
+skinparam monochrome true
 skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
 skinparam state {
-  BackgroundColor #E2EFDA
-  BorderColor #548235
+  BackgroundColor white
+  BorderColor black
 }
 
 hide empty description
@@ -22,11 +21,4 @@ hide empty description
 Недоступен --> Отключён : администратор отключил
 Отключён --> Доступен : администратор включил
 Отключён --> [*]
-
-note right of Недоступен
-  Переход в «Недоступен» происходит
-  не позднее 11 с после начала запроса;
-  остальные источники продолжают
-  опрашиваться (REQ-REL-009).
-end note
 @enduml

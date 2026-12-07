@@ -1,38 +1,28 @@
 @startuml sequence-ack
 ' Диаграмма последовательности: подтверждение прочтения.
-' Соответствует UC-06 и REQ-FUNC-007.
 
-skinparam backgroundColor #FFFFFF
-skinparam defaultFontName "Segoe UI"
-skinparam defaultFontSize 12
+skinparam monochrome true
 skinparam shadowing false
-skinparam sequence {
-  ArrowColor #2F5597
-  ActorBorderColor #7F6000
-  ActorBackgroundColor #FFF2CC
-  ParticipantBorderColor #2F5597
-  ParticipantBackgroundColor #EAF3FF
-  LifeLineBorderColor #7F7F7F
-}
-autonumber
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 11
 
 actor "Наблюдатель" as Observer
-participant "Список\nоповещений" as List
+participant "Интерфейс" as UI
 participant "Хранилище" as Repo
 participant "Журнал\nсобытий" as Log
 
-Observer -> List : выбрать оповещение
-Observer -> List : нажать «Подтвердить»
-List -> Repo : acknowledge(id, now)
+Observer -> UI : выбрать оповещение
+Observer -> UI : нажать «Подтвердить»
+UI -> Repo : acknowledge(id, now)
 activate Repo
 alt Оповещение активно
   Repo -> Repo : acknowledged = true\nacknowledgedAt = now
-  Repo --> List : ok
-  List -> Observer : метка «Подтверждено»
+  Repo --> UI : ok
+  UI -> Observer : метка «Подтверждено»
   Repo -> Log : append(Acknowledged, id, now)
 else Уже подтверждено
-  Repo --> List : AlreadyAcknowledged
-  List -> Observer : сообщение «Уже подтверждено»
+  Repo --> UI : AlreadyAcknowledged
+  UI -> Observer : сообщение «Уже подтверждено»
 end
 deactivate Repo
 @enduml

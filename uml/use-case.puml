@@ -1,53 +1,42 @@
 @startuml use-case
 ' Диаграмма вариантов использования агрегатора оповещений.
-' Источник: analysis/use-case-specifications.md
-!pragma layout smetana
+' Стиль: минимальная монохромная нотация, как в отчёте-образце.
 
+!pragma layout smetana
 left to right direction
-skinparam backgroundColor #FFFFFF
-skinparam defaultFontName "Segoe UI"
-skinparam defaultFontSize 13
+skinparam monochrome true
 skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
 skinparam usecase {
-  BackgroundColor #EAF3FF
-  BorderColor #2F5597
-  ArrowColor #2F5597
+  BackgroundColor white
+  BorderColor black
 }
 skinparam actor {
-  BackgroundColor #FFF2CC
-  BorderColor #7F6000
+  BackgroundColor white
+  BorderColor black
 }
 skinparam rectangle {
-  BackgroundColor #FFFFFF
-  BorderColor #7F7F7F
+  BackgroundColor white
+  BorderColor black
 }
 
 actor "Наблюдатель" as Observer
 actor "Администратор" as Admin
 actor "Планировщик\n(время)" as Scheduler
 actor "Источник\nоповещений" as Source
-actor "Проверяемый\nсервис" as Service
-actor "Сервис\nпогоды" as Weather
-actor "Источник\nсетевых аномалий" as Anomaly
-
-Service --|> Source
-Weather --|> Source
-Anomaly --|> Source
 
 rectangle "Агрегатор оповещений" {
+  usecase "UC-01\nПринять оповещение\nот источника" as UC01
+  usecase "UC-02\nОпрашивать источники\nпо расписанию" as UC02
+  usecase "UC-03\nОбработать\nнедоступность" as UC03
   usecase "UC-04\nПросмотреть единый\nсписок оповещений" as UC04
   usecase "UC-05\nОтфильтровать\nи упорядочить" as UC05
   usecase "UC-06\nПодтвердить\nпрочтение" as UC06
-  usecase "UC-10\nПросмотреть\nжурнал событий" as UC10
+  usecase "UC-07\nПоказать уведомление\nо критическом" as UC07
   usecase "UC-08\nНастроить\nисточники" as UC08
   usecase "UC-09\nНастроить правила\nкритичности" as UC09
-  usecase "UC-02\nОпрашивать источники\nпо расписанию" as UC02
-  usecase "UC-03\nОбработать\nнедоступность" as UC03
-  usecase "UC-01\nПринять оповещение\nот источника" as UC01
-  usecase "UC-07\nПоказать уведомление\nо критическом" as UC07
-  usecase "UC-11\nПривести к единому\nформату" as UC11
-  usecase "UC-12\nОбъединить\nповторяющиеся" as UC12
-  usecase "UC-13\nПрисвоить уровень\nкритичности" as UC13
+  usecase "UC-10\nПросмотреть\nжурнал событий" as UC10
 }
 
 Observer --> UC04
@@ -60,9 +49,6 @@ Source --> UC01
 
 UC04 ..> UC05 : <<include>>
 UC02 ..> UC01 : <<include>>
-UC01 ..> UC11 : <<include>>
-UC01 ..> UC12 : <<include>>
-UC01 ..> UC13 : <<include>>
 UC03 .up.> UC02 : <<extend>>
 UC07 .up.> UC01 : <<extend>>
 @enduml

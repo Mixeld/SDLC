@@ -1,16 +1,15 @@
 @startuml activity
 ' Диаграмма активности: опрос источника и обработка оповещения.
-' Соответствует UC-01, UC-02, UC-03, UC-07, UC-11…UC-13.
 
-skinparam backgroundColor #FFFFFF
-skinparam defaultFontName "Segoe UI"
-skinparam defaultFontSize 14
+skinparam monochrome true
 skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 12
 skinparam activity {
-  BackgroundColor #EAF3FF
-  BorderColor #2F5597
-  DiamondBackgroundColor #FFF2CC
-  DiamondBorderColor #7F6000
+  BackgroundColor white
+  BorderColor black
+  DiamondBackgroundColor white
+  DiamondBorderColor black
 }
 
 start

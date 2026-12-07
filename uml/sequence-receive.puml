@@ -1,20 +1,10 @@
 @startuml sequence-receive
 ' Диаграмма последовательности: приём оповещения и уведомление.
-' Соответствует UC-01, UC-02, UC-03, UC-07, UC-11…UC-13.
 
-skinparam backgroundColor #FFFFFF
-skinparam defaultFontName "Segoe UI"
-skinparam defaultFontSize 12
+skinparam monochrome true
 skinparam shadowing false
-skinparam sequence {
-  ArrowColor #2F5597
-  ActorBorderColor #7F6000
-  ActorBackgroundColor #FFF2CC
-  ParticipantBorderColor #2F5597
-  ParticipantBackgroundColor #EAF3FF
-  LifeLineBorderColor #7F7F7F
-}
-autonumber
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 11
 
 actor "Наблюдатель" as Observer
 participant "Планировщик" as Scheduler
@@ -23,7 +13,7 @@ participant "Нормализатор" as Normalizer
 participant "Дедупликатор" as Dedup
 participant "Модуль\nкритичности" as Severity
 participant "Хранилище" as Repo
-participant "Список\nоповещений" as List
+participant "Интерфейс" as UI
 participant "Уведомления" as Notify
 
 Scheduler -> Adapter : fetch(timeout = 10 с)
@@ -53,12 +43,11 @@ alt Ответ получен
     Dedup -> Repo : save(alert, severity)
     Repo --> Dedup : ok
     deactivate Dedup
-    Repo -> List : notifyChanged()
-    List -> Observer : обновить список
+    Repo -> UI : обновить единый список
     opt severity == «критический»
       Repo -> Notify : notify(alert)
       activate Notify
-      Notify -> Observer : уведомление ≤ 5 с
+      Notify -> UI : уведомление ≤ 5 с
       deactivate Notify
     end
   else Поля отсутствуют
@@ -70,6 +59,6 @@ else Таймаут или ошибка
   Adapter --> Scheduler : TimeoutError / SourceError
   deactivate Adapter
   Scheduler -> Repo : log(error)
-  Repo -> List : status «Недоступен»
+  Repo -> UI : статус «Недоступен»
 end
 @enduml
