@@ -4,15 +4,17 @@
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName "Times New Roman"
-skinparam defaultFontSize 11
+skinparam defaultFontSize 10
 
 actor "Наблюдатель" as Observer
 participant "Планировщик" as Scheduler
 participant "Адаптер\nисточника" as Adapter
+participant "Сервис\nприёма" as Service
 participant "Нормализатор" as Normalizer
-participant "Дедупликатор" as Dedup
 participant "Модуль\nкритичности" as Severity
+participant "Дедупликатор" as Dedup
 participant "Хранилище" as Repo
+participant "Журнал\nсобытий" as Log
 participant "Интерфейс" as UI
 participant "Уведомления" as Notify
 
@@ -22,12 +24,18 @@ activate Adapter
 alt Ответ получен
   Adapter --> Scheduler : RawAlert
   deactivate Adapter
-  Scheduler -> Normalizer : normalize(raw)
+  Scheduler -> Service : ingest(raw)
+  activate Service
+  Service -> Normalizer : normalize(raw)
   activate Normalizer
   alt Обязательные поля корректны
-    Normalizer --> Scheduler : Alert
+    Normalizer --> Service : Alert
     deactivate Normalizer
-    Scheduler -> Dedup : upsert(alert)
+    Service -> Severity : assign(alert)
+    activate Severity
+    Severity --> Service : severity
+    deactivate Severity
+    Service -> Dedup : upsert(alert)
     activate Dedup
     alt Активный дубликат найден
       Dedup -> Repo : update(repeatCount++, lastSeen)
@@ -36,29 +44,28 @@ alt Ответ получен
       Dedup -> Repo : insert(alert)
       Repo --> Dedup : id
     end
-    Dedup -> Severity : assign(alert)
-    activate Severity
-    Severity --> Dedup : severity
-    deactivate Severity
-    Dedup -> Repo : save(alert, severity)
-    Repo --> Dedup : ok
+    Dedup --> Service : result
     deactivate Dedup
-    Repo -> UI : обновить единый список
+    Repo -> UI : notifyChanged()
+    UI -> Observer : обновить единый список
     opt severity == «критический»
-      Repo -> Notify : notify(alert)
+      Service -> Notify : notify(alert)
       activate Notify
-      Notify -> UI : уведомление ≤ 5 с
+      Notify -> UI : показать уведомление
+      UI -> Observer : уведомление ≤ 5 с
       deactivate Notify
     end
   else Поля отсутствуют
-    Normalizer --> Scheduler : ValidationError
+    Normalizer --> Service : ValidationError
     deactivate Normalizer
-    Scheduler -> Repo : log(error)
+    Service -> Log : log(error)
   end
+  deactivate Service
 else Таймаут или ошибка
   Adapter --> Scheduler : TimeoutError / SourceError
   deactivate Adapter
-  Scheduler -> Repo : log(error)
-  Repo -> UI : статус «Недоступен»
+  Scheduler -> Log : log(error)
+  Scheduler -> UI : статус «Недоступен»
+  UI -> Observer : показать статус
 end
 @enduml
