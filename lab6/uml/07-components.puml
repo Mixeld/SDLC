@@ -1,0 +1,36 @@
+@startuml 07-components
+' Liquid Ping: диаграмма компонентов.
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 14
+skinparam component {
+  BackgroundColor white
+  BorderColor black
+}
+skinparam database {
+  BackgroundColor white
+  BorderColor black
+}
+
+component "LiquidPing.App\n(WPF host)" as App
+component "LiquidPing.Presentation\n(Views + ViewModels)" as Presentation
+component "LiquidPing.Core\n(Models, checks, monitoring)" as Core
+component "LiquidPing.Network\n(ICMP, TCP, ARP, OUI)" as Network
+component "LiquidPing.Data\n(Repositories, storage)" as Data
+component "LiquidPing.Shell\n(Navigation, dialogs)" as Shell
+database "Local JSON/CSV\nstorage" as Storage
+cloud "Network hosts" as Hosts
+cloud "OUI service" as OUI
+
+App --> Presentation
+Presentation --> Core
+Presentation --> Shell
+Core --> Network
+Core --> Data
+Data --> Storage
+Network --> Hosts
+Network --> OUI
+Shell --> Presentation
+@enduml

@@ -1,0 +1,103 @@
+@startuml 01-models-checks-monitoring
+' Liquid Ping: модели, проверки и мониторинг.
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide members
+
+package "LiquidPing.Core.Models" {
+  enum NodeStatus {
+    Pending
+    Online
+    Offline
+    Disabled
+  }
+
+  enum CheckProtocol {
+    Icmp
+    Tcp
+    Arp
+  }
+
+  class Node {
+    +Id : Guid
+    +IpAddress : string
+    +MacAddress : string
+    +HostName : string
+    +Vendor : string
+    +Status : NodeStatus
+    +LastSeen : DateTime
+    +IsEnabled : bool
+  }
+
+  class CheckResult {
+    +NodeId : Guid
+    +Protocol : CheckProtocol
+    +IsReachable : bool
+    +LatencyMs : int?
+    +Error : string?
+    +Timestamp : DateTime
+  }
+
+  class CheckCycle {
+    +Id : Guid
+    +StartedAt : DateTime
+    +FinishedAt : DateTime?
+    +Results : IReadOnlyList<CheckResult>
+  }
+
+  class ScanSettings {
+    +TimeoutMs : int
+    +IntervalSeconds : int
+    +TcpPorts : IReadOnlyList<int>
+  }
+}
+
+package "LiquidPing.Core.Checks" {
+  interface IChecker {
+    +CheckAsync(node : Node, ct : CancellationToken) : Task<CheckResult>
+  }
+
+  class IcmpChecker {
+    +CheckAsync(node : Node, ct : CancellationToken) : Task<CheckResult>
+  }
+
+  class TcpPortChecker {
+    +Ports : IReadOnlyList<int>
+    +CheckAsync(node : Node, ct : CancellationToken) : Task<CheckResult>
+  }
+
+  class ArpChecker {
+    +CheckAsync(node : Node, ct : CancellationToken) : Task<CheckResult>
+  }
+
+  class OuiResolver {
+    +ResolveVendor(mac : string) : string
+  }
+
+  class NodeMonitor {
+    +Checkers : IReadOnlyList<IChecker>
+    +CheckNodeAsync(node : Node, ct : CancellationToken) : Task<CheckResult>
+    +RunCycleAsync(nodes : IReadOnlyList<Node>, ct : CancellationToken) : Task<CheckCycle>
+  }
+
+  class CheckScheduler {
+    +Interval : TimeSpan
+    +Start() : void
+    +Stop() : void
+  }
+}
+
+Node --> NodeStatus
+CheckResult --> CheckProtocol
+CheckCycle o-- CheckResult
+NodeMonitor --> IChecker
+NodeMonitor --> OuiResolver
+CheckScheduler --> NodeMonitor
+IcmpChecker ..|> IChecker
+TcpPortChecker ..|> IChecker
+ArpChecker ..|> IChecker
+@enduml

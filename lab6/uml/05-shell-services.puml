@@ -1,0 +1,55 @@
+@startuml 05-shell-services
+' Liquid Ping: сервисы оболочки.
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide members
+
+package "LiquidPing.Shell" {
+  class AppShell {
+    +StartAsync() : Task
+    +ShutdownAsync() : Task
+  }
+
+  class NavigationService {
+    +NavigateTo<TViewModel>() : void
+    +GoBack() : void
+  }
+
+  class DialogService {
+    +ConfirmAsync(message : string) : Task<bool>
+  }
+
+  class ThemeService {
+    +Apply(theme : string) : void
+  }
+
+  class NotificationService {
+    +Show(title : string, message : string) : void
+  }
+
+  class TrayService {
+    +MinimizeToTray() : void
+    +Restore() : void
+  }
+
+  class UpdateService {
+    +CheckForUpdatesAsync() : Task<bool>
+  }
+
+  class SingleInstanceGuard {
+    +TryAcquire() : bool
+  }
+}
+
+AppShell --> NavigationService
+AppShell --> DialogService
+AppShell --> ThemeService
+AppShell --> NotificationService
+AppShell --> TrayService
+AppShell --> UpdateService
+AppShell --> SingleInstanceGuard
+@enduml

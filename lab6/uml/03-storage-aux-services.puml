@@ -1,0 +1,73 @@
+@startuml 03-storage-aux-services
+' Liquid Ping: хранение данных и вспомогательные сервисы.
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide members
+
+package "LiquidPing.Data" {
+  interface INodeRepository {
+    +GetAllAsync() : Task<IReadOnlyList<Node>>
+    +GetByIdAsync(id : Guid) : Task<Node?>
+    +SaveAsync(node : Node) : Task
+    +DeleteAsync(id : Guid) : Task
+  }
+
+  class JsonNodeRepository {
+    +GetAllAsync() : Task<IReadOnlyList<Node>>
+    +GetByIdAsync(id : Guid) : Task<Node?>
+    +SaveAsync(node : Node) : Task
+    +DeleteAsync(id : Guid) : Task
+  }
+
+  interface ISettingsRepository {
+    +LoadAsync() : Task<ScanSettings>
+    +SaveAsync(settings : ScanSettings) : Task
+  }
+
+  class JsonSettingsRepository {
+    +LoadAsync() : Task<ScanSettings>
+    +SaveAsync(settings : ScanSettings) : Task
+  }
+
+  class HistoryRepository {
+    +AppendAsync(cycle : CheckCycle) : Task
+    +GetAsync(from : DateTime, to : DateTime) : Task<IReadOnlyList<CheckCycle>>
+  }
+
+  class JsonStorage {
+    +LoadAsync<T>(path : string) : Task<T>
+    +SaveAsync<T>(path : string, value : T) : Task
+  }
+}
+
+package "LiquidPing.Auxiliary" {
+  class CsvExporter {
+    +ExportAsync(nodes : IReadOnlyList<Node>, path : string) : Task
+  }
+
+  class EventLog {
+    +Info(message : string) : void
+    +Error(message : string) : void
+  }
+
+  class IdGenerator {
+    +NewId() : Guid
+  }
+
+  class Clock {
+    +UtcNow : DateTime
+  }
+}
+
+JsonNodeRepository ..|> INodeRepository
+JsonSettingsRepository ..|> ISettingsRepository
+JsonNodeRepository --> JsonStorage
+JsonSettingsRepository --> JsonStorage
+HistoryRepository --> JsonStorage
+CsvExporter --> Node
+CsvExporter --> EventLog
+@enduml

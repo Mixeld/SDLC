@@ -1,0 +1,38 @@
+@startuml 06-overview-classes
+' Liquid Ping: обзорная диаграмма классов.
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide members
+
+class Node
+class CheckResult
+class ScanSettings
+interface IChecker
+class NodeMonitor
+class CheckScheduler
+class HostDiscoveryService
+class PortScanner
+class ArpTableReader
+interface INodeRepository
+class JsonNodeRepository
+class MainViewModel
+class NodeListViewModel
+class AppShell
+
+Node --> CheckResult
+NodeMonitor --> IChecker
+NodeMonitor --> CheckResult
+CheckScheduler --> NodeMonitor
+HostDiscoveryService --> PortScanner
+HostDiscoveryService --> ArpTableReader
+JsonNodeRepository ..|> INodeRepository
+MainViewModel --> NodeListViewModel
+NodeListViewModel --> NodeMonitor
+NodeListViewModel --> INodeRepository
+NodeListViewModel --> ScanSettings
+AppShell --> MainViewModel
+@enduml

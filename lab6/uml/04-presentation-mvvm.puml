@@ -1,0 +1,78 @@
+@startuml 04-presentation-mvvm
+' Liquid Ping: слой представления (MVVM).
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide members
+
+package "LiquidPing.Presentation.ViewModels" {
+  class ObservableObject {
+    #OnPropertyChanged(name : string) : void
+  }
+
+  class RelayCommand {
+    +Execute(parameter : object?) : void
+    +CanExecute(parameter : object?) : bool
+  }
+
+  class MainViewModel {
+    +Nodes : NodeListViewModel
+    +Settings : SettingsViewModel
+    +History : HistoryViewModel
+    +RefreshCommand : ICommand
+  }
+
+  class NodeListViewModel {
+    +Nodes : ObservableCollection<Node>
+    +SelectedNode : Node?
+    +CheckNodeCommand : ICommand
+    +FilterCommand : ICommand
+  }
+
+  class NodeDetailsViewModel {
+    +SelectedNode : Node
+    +SaveCommand : ICommand
+  }
+
+  class SettingsViewModel {
+    +Settings : ScanSettings
+    +SaveCommand : ICommand
+  }
+
+  class HistoryViewModel {
+    +History : ObservableCollection<CheckCycle>
+    +ExportCommand : ICommand
+  }
+}
+
+package "LiquidPing.Presentation.Views" {
+  class MainWindow
+  class NodeListView
+  class SettingsView
+  class HistoryView
+}
+
+package "LiquidPing.Presentation.Services" {
+  interface IDialogService {
+    +ConfirmAsync(message : string) : Task<bool>
+  }
+}
+
+MainViewModel --> NodeListViewModel
+MainViewModel --> SettingsViewModel
+MainViewModel --> HistoryViewModel
+MainViewModel --> NodeDetailsViewModel
+NodeListViewModel --|> ObservableObject
+SettingsViewModel --|> ObservableObject
+HistoryViewModel --|> ObservableObject
+NodeDetailsViewModel --|> ObservableObject
+RelayCommand --> NodeListViewModel
+MainWindow --> MainViewModel
+NodeListView --> NodeListViewModel
+SettingsView --> SettingsViewModel
+HistoryView --> HistoryViewModel
+NodeListViewModel --> IDialogService
+@enduml

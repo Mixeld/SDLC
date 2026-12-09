@@ -1,0 +1,65 @@
+@startuml 02-port-scanning-host-discovery
+' Liquid Ping: сканирование портов и обнаружение хостов.
+
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName "Times New Roman"
+skinparam defaultFontSize 16
+skinparam classAttributeIconSize 0
+hide members
+
+package "LiquidPing.Network.Discovery" {
+  class HostDiscoveryService {
+    +DiscoverAsync(subnet : Subnet, ct : CancellationToken) : Task<IReadOnlyList<DiscoveredHost>>
+  }
+
+  class Subnet {
+    +Cidr : string
+    +EnumerateHosts() : IReadOnlyList<string>
+  }
+
+  class DiscoveredHost {
+    +IpAddress : string
+    +MacAddress : string
+    +Vendor : string
+    +IsOnline : bool
+  }
+
+  class IcmpScanner {
+    +PingAsync(ip : string, timeoutMs : int) : Task<bool>
+  }
+
+  class PortScanner {
+    +ScanAsync(ip : string, ports : IReadOnlyList<int>) : Task<IReadOnlyList<PortInfo>>
+  }
+
+  class PortInfo {
+    +Port : int
+    +IsOpen : bool
+    +Service : string
+  }
+
+  class ArpTableReader {
+    +Read() : IReadOnlyList<ArpEntry>
+  }
+
+  class ArpEntry {
+    +IpAddress : string
+    +MacAddress : string
+    +Interface : string
+  }
+
+  class OuiResolver {
+    +ResolveVendor(mac : string) : string
+  }
+}
+
+HostDiscoveryService --> Subnet
+HostDiscoveryService --> IcmpScanner
+HostDiscoveryService --> PortScanner
+HostDiscoveryService --> ArpTableReader
+HostDiscoveryService --> OuiResolver
+HostDiscoveryService --> DiscoveredHost
+PortScanner --> PortInfo
+ArpTableReader --> ArpEntry
+@enduml
