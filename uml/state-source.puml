@@ -5,6 +5,9 @@ skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 12
+skinparam linetype polyline
+skinparam nodesep 60
+skinparam ranksep 60
 skinparam state {
   BackgroundColor white
   BorderColor black
@@ -17,8 +20,7 @@ hide empty description
 Проверка --> Доступен : ответ получен\n≤ 10 с
 Проверка --> Недоступен : таймаут > 10 с\n/ ошибка ответа
 Недоступен --> Проверка : следующий интервал опроса
-Доступен --> Отключён : администратор отключил
-Недоступен --> Отключён : администратор отключил
-Отключён --> Доступен : администратор включил
+Доступен --> Отключён : отключён
+Отключён --> Доступен : включён
 Отключён --> [*]
 @enduml

@@ -1,10 +1,12 @@
 @startuml sequence-receive
 ' Диаграмма последовательности: приём оповещения и уведомление.
+' Крестики destroy в sequence-receive.png выровнены на одном уровне постобработкой SVG.
 
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 10
+hide footbox
 
 actor "Наблюдатель" as Observer
 participant "Планировщик" as Scheduler
@@ -68,4 +70,11 @@ else Таймаут или ошибка
   Scheduler -> UI : статус «Недоступен»
   UI -> Observer : показать статус
 end
+
+destroy Adapter
+destroy Service
+destroy Normalizer
+destroy Severity
+destroy Dedup
+destroy Notify
 @enduml

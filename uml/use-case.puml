@@ -2,12 +2,12 @@
 ' Диаграмма вариантов использования агрегатора оповещений.
 ' Стиль: минимальная монохромная нотация, как в отчёте-образце.
 
-!pragma layout smetana
 left to right direction
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 12
+skinparam linetype polyline
 skinparam usecase {
   BackgroundColor white
   BorderColor black
