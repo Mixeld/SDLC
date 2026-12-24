@@ -1,11 +1,15 @@
 @startuml sequence-receive
 ' Диаграмма последовательности: приём оповещения и уведомление.
-' Крестики destroy в sequence-receive.png выровнены на одном уровне постобработкой SVG.
+' На схеме только взаимодействия методов; возвраты данных не подписываются.
+' Блоки участников, пунктирные линии жизни и крестики в конце линий
+' выровнены постобработкой SVG.
 
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName "Times New Roman"
 skinparam defaultFontSize 10
+skinparam ParticipantPadding 30
+skinparam BoxPadding 20
 hide footbox
 
 actor "Наблюдатель" as Observer
@@ -15,60 +19,49 @@ participant "Сервис\nприёма" as Service
 participant "Нормализатор" as Normalizer
 participant "Модуль\nкритичности" as Severity
 participant "Дедупликатор" as Dedup
-participant "Хранилище" as Repo
+participant "База данных" as Repo
 participant "Журнал\nсобытий" as Log
-participant "Интерфейс" as UI
-participant "Уведомления" as Notify
+participant "Система\nуведомлений" as Notify
 
-Scheduler -> Adapter : fetch(timeout = 10 с)
+Observer -> Scheduler : runCycle()
+Scheduler -> Adapter : fetch(timeout)
 activate Adapter
 
 alt Ответ получен
-  Adapter --> Scheduler : RawAlert
   deactivate Adapter
   Scheduler -> Service : ingest(raw)
   activate Service
   Service -> Normalizer : normalize(raw)
   activate Normalizer
   alt Обязательные поля корректны
-    Normalizer --> Service : Alert
     deactivate Normalizer
     Service -> Severity : assign(alert)
     activate Severity
-    Severity --> Service : severity
     deactivate Severity
     Service -> Dedup : upsert(alert)
     activate Dedup
     alt Активный дубликат найден
-      Dedup -> Repo : update(repeatCount++, lastSeen)
-      Repo --> Dedup : ok
+      Dedup -> Repo : update(repeatCount, lastSeen)
     else Дубликата нет
       Dedup -> Repo : insert(alert)
-      Repo --> Dedup : id
     end
-    Dedup --> Service : result
     deactivate Dedup
-    Repo -> UI : notifyChanged()
-    UI -> Observer : обновить единый список
+    Repo -> Observer : showAlerts()
     opt severity == «критический»
       Service -> Notify : notify(alert)
       activate Notify
-      Notify -> UI : показать уведомление
-      UI -> Observer : уведомление ≤ 5 с
+      Notify -> Observer : showNotification(alert)
       deactivate Notify
     end
   else Поля отсутствуют
-    Normalizer --> Service : ValidationError
     deactivate Normalizer
     Service -> Log : log(error)
   end
   deactivate Service
 else Таймаут или ошибка
-  Adapter --> Scheduler : TimeoutError / SourceError
   deactivate Adapter
   Scheduler -> Log : log(error)
-  Scheduler -> UI : статус «Недоступен»
-  UI -> Observer : показать статус
+  Scheduler -> Observer : showStatus("Недоступен")
 end
 
 destroy Adapter
