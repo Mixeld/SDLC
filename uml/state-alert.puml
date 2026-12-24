@@ -4,7 +4,7 @@
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName "Times New Roman"
-skinparam defaultFontSize 12
+skinparam defaultFontSize 14
 skinparam linetype ortho
 skinparam nodesep 40
 skinparam ranksep 40

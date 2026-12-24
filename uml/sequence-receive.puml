@@ -7,13 +7,13 @@
 skinparam monochrome true
 skinparam shadowing false
 skinparam defaultFontName "Times New Roman"
-skinparam defaultFontSize 10
+skinparam defaultFontSize 12
 skinparam ParticipantPadding 30
 skinparam BoxPadding 20
 hide footbox
 
 actor "Наблюдатель" as Observer
-participant "Планировщик" as Scheduler
+actor "Планировщик" as Scheduler
 participant "Адаптер\nисточника" as Adapter
 participant "Сервис\nприёма" as Service
 participant "Нормализатор" as Normalizer
