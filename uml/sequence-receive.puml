@@ -64,6 +64,8 @@ else Таймаут или ошибка
   Scheduler -> Observer : showStatus("Недоступен")
 end
 
+destroy Observer
+destroy Scheduler
 destroy Adapter
 destroy Service
 destroy Normalizer
