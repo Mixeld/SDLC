@@ -24,6 +24,8 @@ participant "Журнал\nсобытий" as Log
 participant "Система\nуведомлений" as Notify
 
 Observer -> Scheduler : runCycle()
+activate Observer
+activate Scheduler
 Scheduler -> Adapter : fetch(timeout)
 activate Adapter
 
@@ -64,6 +66,8 @@ else Таймаут или ошибка
   Scheduler -> Observer : showStatus("Недоступен")
 end
 
+deactivate Observer
+deactivate Scheduler
 destroy Observer
 destroy Scheduler
 destroy Adapter

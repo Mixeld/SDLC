@@ -18,6 +18,7 @@ participant "База данных" as Repo
 participant "Журнал\nсобытий" as Log
 
 Observer -> AppShell : closeApplication()
+activate Observer
 activate AppShell
 AppShell -> Scheduler : stop()
 activate Scheduler
@@ -25,6 +26,7 @@ deactivate Scheduler
 AppShell -> Repo : close()
 AppShell -> Log : close()
 deactivate AppShell
+deactivate Observer
 
 destroy Observer
 destroy Scheduler
