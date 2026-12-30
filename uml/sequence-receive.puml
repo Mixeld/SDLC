@@ -42,6 +42,7 @@ alt Ответ получен
     deactivate Severity
     Service -> Dedup : upsert(alert)
     activate Dedup
+    activate Repo
     alt Активный дубликат найден
       Dedup -> Repo : update(repeatCount, lastSeen)
     else Дубликата нет
@@ -49,6 +50,7 @@ alt Ответ получен
     end
     deactivate Dedup
     Repo -> Observer : showAlerts()
+    deactivate Repo
     opt severity == «критический»
       Service -> Notify : notify(alert)
       activate Notify
@@ -58,11 +60,15 @@ alt Ответ получен
   else Поля отсутствуют
     deactivate Normalizer
     Service -> Log : log(error)
+    activate Log
+    deactivate Log
   end
   deactivate Service
 else Таймаут или ошибка
   deactivate Adapter
   Scheduler -> Log : log(error)
+  activate Log
+  deactivate Log
   Scheduler -> Observer : showStatus("Недоступен")
 end
 
